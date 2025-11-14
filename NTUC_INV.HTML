@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infor Unified WMS Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af; /* gray-400 */
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* gray-500 */
+        }
+        ::-webkit-scrollbar-track {
+            background: #e5e7eb; /* gray-200 */
+            border-radius: 3px;
+        }
+        /* Style for active navigation link */
+        .nav-link.active {
+            background-color: #e5e7eb; /* gray-200 */
+            color: #111827; /* gray-900 */
+            font-weight: 600;
+        }
+        .nav-link.active .icon {
+            color: #ef4444; /* red-500 */
+        }
+        /* Class for our inline SVGs */
+        .icon {
+            width: 24px;
+            height: 24px;
+            stroke-width: 2;
+            stroke: currentColor;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        /* Logo icon specific style */
+        .icon-logo {
+            width: 32px;
+            height: 32px;
+            color: #ef4444; /* red-500 */
+        }
+        /* Style for report tabs */
+        /* Base classes are now applied directly in the HTML.
+          Active classes (text-red-600, border-red-600) are toggled by JS.
+        */
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <nav class="flex flex-col w-64 bg-white shadow-lg">
+        <div class="flex items-center justify-center h-20 shadow-sm p-4">
+            <!-- Replaced Infor Logo with an icon -->
+            <span id="nav-icon-logo">
+                <!-- Icon will be injected by JS -->
+            </span>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            <ul class="py-4" id="warehouse-nav">
+                <!-- Navigation items will be injected by JS -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <header class="flex items-center justify-between h-20 bg-white shadow-sm px-6">
+            <h1 class="text-3xl font-bold text-gray-800" id="main-header">Enterprise Dashboard</h1>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-sm font-medium text-gray-900">Demo User</p>
+                    <p class="text-xs text-gray-500">NTUC Enterprise</p>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-bold">
+                    DU
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+            <!-- KPI 1: Total SKU -->
+            <div class="bg-white p-6 rounded-lg shadow-md flex items-center space-x-4">
+                <div class="p-3 rounded-full bg-blue-100 text-blue-600" id="kpi-icon-1">
+                    <!-- Icon placeholder -->
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total SKU (On Hand)</p>
+                    <p class="text-2xl font-bold text-gray-900" id="kpi-value-1">0</p>
+                </div>
+            </div>
+            <!-- KPI 2: Warehouse Capacity Utilized -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <div class="flex items-center space-x-4">
+                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600" id="kpi-icon-2">
+                        <!-- Icon placeholder -->
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">Warehouse Capacity</p>
+                        <p class="text-2xl font-bold text-gray-900" id="kpi-value-2">0%</p>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-gray-100">
+                    <p class="text-xs font-medium text-gray-700" id="kpi-breakdown-2">
+                        <!-- Breakdown will be injected by JS -->
+                    </p>
+                </div>
+            </div>
+            <!-- KPI 3: Inventory Accuracy % -->
+            <div class="bg-white p-6 rounded-lg shadow-md flex items-center space-x-4">
+                <div class="p-3 rounded-full bg-green-100 text-green-600" id="kpi-icon-3">
+                    <!-- Icon placeholder -->
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Inventory Accuracy %</p>
+                    <p class="text-2xl font-bold text-gray-900" id="kpi-value-3">0%</p>
+                </div>
+            </div>
+            <!-- KPI 4: Damaged Goods % -->
+            <div class="bg-white p-6 rounded-lg shadow-md flex items-center space-x-4">
+                <div class="p-3 rounded-full bg-red-100 text-red-600" id="kpi-icon-4">
+                    <!-- Icon placeholder -->
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Damaged Goods % (In-DC)</p>
+                    <p class="text-2xl font-bold text-gray-900" id="kpi-value-4">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Tabs -->
+        <nav class="px-6">
+            <div class="flex border-b border-gray-200" id="report-nav">
+                <a href="#" class="report-tab px-4 py-3 text-sm font-medium border-b-2 hover:text-gray-800 hover:border-gray-300 whitespace-nowrap cursor-pointer" data-report="ageing">Stock Ageing</a>
+                <a href="#" class="report-tab px-4 py-3 text-sm font-medium border-b-2 hover:text-gray-800 hover:border-gray-300 whitespace-nowrap cursor-pointer" data-report="velocity">Inventory Velocity</a>
+                <a href="#" class="report-tab px-4 py-3 text-sm font-medium border-b-2 hover:text-gray-800 hover:border-gray-300 whitespace-nowrap cursor-pointer" data-report="stockout">Stockout Report</a>
+                <a href="#" class="report-tab px-4 py-3 text-sm font-medium border-b-2 hover:text-gray-800 hover:border-gray-300 whitespace-nowrap cursor-pointer" data-report="accuracy">Accuracy Detail</a>
+                <a href="#" class="report-tab px-4 py-3 text-sm font-medium border-b-2 hover:text-gray-800 hover:border-gray-300 whitespace-nowrap cursor-pointer" data-report="damage">Damage Report</a>
+            </div>
+        </nav>
+
+        <!-- Report Table Area -->
+        <div class="flex-1 overflow-auto px-6 pb-6 pt-4">
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="px-6 py-4 border-b">
+                    <h2 class="text-xl font-semibold text-gray-800" id="report-title">Stock Ageing Report (Worst-Of)</h2>
+                    <p class="text-sm text-gray-600" id="report-subtitle">Products sorted by nearest expiry date.</p>
+                </div>
+                <table class="w-full min-w-lg">
+                    <thead class="bg-gray-50" id="inventory-table-head">
+                        <!-- Header rows will be injected by JS -->
+                    </thead>
+                    <tbody class="divide-y divide-gray-200" id="inventory-table-body">
+                        <!-- Body rows will be injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- SVG Icon Helper ---
+        function getIconSVG(name) {
+            const icons = {
+                Home: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`,
+                Warehouse: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-4a2 2 0 0 1 1.48 0l8 4A2 2 0 0 1 22 8.35z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="4"></rect></svg>`,
+                Package: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+                Database: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>`,
+                ClipboardCheck: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="m9 14 2 2 4-4"></path></svg>`,
+                ShieldAlert: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+                Boxes: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon icon-logo"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line><path d="m17 10-5 3-5-3"></path><path d="m17 18-5 3-5-3"></path></svg>`
+            };
+            return icons[name] || icons['Package']; // Default
+        }
+
+        // --- Date Helper ---
+        function getRandomDate(startDays, endDays) {
+            const today = new Date();
+            const days = Math.floor(Math.random() * (endDays - startDays + 1)) + startDays;
+            today.setDate(today.getDate() + days);
+            return today;
+        }
+
+        function formatDate(date) {
+            // Ensure date is a valid Date object before calling toISOString
+            if (date instanceof Date && !isNaN(date)) {
+                return date.toISOString().split('T')[0];
+            }
+            // Handle invalid dates gracefully
+            return 'Invalid Date';
+        }
+
+        function getDaysToExpiry(expiryDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Normalize today's date
+            const exp = new Date(expiryDate);
+            if (isNaN(exp)) return 0; // Handle invalid date
+            exp.setHours(0, 0, 0, 0); // Normalize expiry date
+            const diffTime = exp - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+        
+        // --- Helper for random onHand qty ---
+        function rQty(base = 500, variance = 300) {
+            return Math.floor(base + (Math.random() - 0.5) * variance);
+        }
+        function rAlloc(onHand, percent = 0.1) {
+            return Math.floor(onHand * percent * Math.random());
+        }
+        function rTransit(base = 100, variance = 50) {
+            return Math.floor(base + (Math.random() - 0.5) * variance);
+        }
+        function rVelo() {
+            const rand = Math.random();
+            if (rand < 0.3) return 'A'; // 30% are fast movers
+            if (rand < 0.8) return 'B'; // 50% are medium movers
+            return 'C'; // 20% are slow movers
+        }
+
+        // --- Mock Data Store ---
+        // Enhanced with `allocated`, `inTransit`, `salesVelocity`
+        // Enhanced with `accuracyDetail`, `damageDetail`
+        function createInv(sku, name, type, expiryRange, baseQty, isBulky = false) {
+            const onHand = rQty(baseQty);
+            return {
+                sku, name, type,
+                expiry: getRandomDate(expiryRange[0], expiryRange[1]),
+                onHand: onHand,
+                allocated: rAlloc(onHand),
+                inTransit: rTransit(baseQty / 5),
+                salesVelocity: rVelo(),
+                isBulky: isBulky,
+                // `shouldStock` tracks which DCs *should* carry this, even if onHand is 0
+                shouldStock: {
+                    FFDC: (type === 'Fresh' || type === 'Chilled' || type === 'Frozen'),
+                    JKDC: (type === 'Ambient' && !isBulky),
+                    PJDC: (isBulky),
+                    BNDC: true // E-com stocks all
+                }
+            };
+        }
+        
+        const allProductMaster = [
+            // Ambient
+            createInv('FP-OIL-2L', 'FairPrice Canola Oil 2L', 'Ambient', [90, 365], 1000, true),
+            createInv('FP-RICE-5KG', 'FairPrice Jasmine Rice 5KG', 'Ambient', [180, 730], 2000, true),
+            createInv('KITKAT-4F-12PK', 'KitKat 4 Finger Multipack', 'Ambient', [60, 200], 1500),
+            createInv('YW-SHIRAZ-750ML', 'Yellow Tail Shiraz 750ml', 'Ambient', [180, 730], 500, true), // Import/Bulky
+            createInv('MAGGI-NOODLE-5PK', 'Maggi Instant Noodles 5-Pack', 'Ambient', [60, 180], 2500),
+            createInv('AYAM-TUNA-150G', 'Ayam Brand Tuna Chunks 150g', 'Ambient', [365, 1000], 1200),
+            createInv('SANREMO-PASTA-500G', 'San Remo Spaghetti 500g', 'Ambient', [365, 1000], 1500),
+            createInv('NES-GOLD-COFFEE-200G', 'Nescafe Gold Coffee 200g', 'Ambient', [180, 500], 300),
+            createInv('TWIN-TEA-100BAG', 'Twinings English Bfast Tea 100s', 'Ambient', [180, 500], 400),
+            createInv('KELLOGS-CEREAL-300G', 'Kellogg\'s Corn Flakes 300g', 'Ambient', [120, 365], 600),
+            createInv('OREO-BISCUIT-MPK', 'Oreo Multipack', 'Ambient', [120, 365], 800),
+            createInv('FP-UHT-MILK-1L', 'FairPrice UHT Milk 1L', 'Ambient', [90, 200], 1000),
+            createInv('PRINGLES-ORIG-147G', 'Pringles Original 147g', 'Ambient', [90, 200], 700),
+            createInv('LKK-OYSTER-SAUCE-510G', 'Lee Kum Kee Oyster Sauce 510g', 'Ambient', [180, 500], 900),
+            createInv('SMUCK-JAM-340G', 'Smucker\'s Strawberry Jam 340g', 'Ambient', [180, 500], 300),
+            createInv('HUG-DIAPERS-L-4PK', 'Huggies Diapers L 4-Pack', 'Ambient', [365, 1000], 1000, true),
+            createInv('FP-WATER-12L', 'FairPrice Bottled Water 12x1L', 'Ambient', [180, 500], 1200, true),
+            
+            // Chilled
+            createInv('MDW-MILK-1L', 'Meadows Fresh Milk 1L', 'Chilled', [5, 14], 500),
+            createInv('MAR-YGT-4PK', 'Marigold Yoghurt 4-Pack', 'Chilled', [3, 10], 800),
+            createInv('FP-CHEESE-SLICE-500G', 'FairPrice Sliced Cheese 500g', 'Chilled', [30, 90], 400),
+            createInv('MDW-OJ-1L', 'Meadows Orange Juice 1L', 'Chilled', [20, 40], 700),
+            createInv('FP-BUTTER-250G', 'FairPrice Unsalted Butter 250g', 'Chilled', [60, 120], 500),
+            createInv('FP-EGGS-10PK', 'FairPrice Fresh Eggs 10-Pack', 'Chilled', [21, 30], 1000),
+            createInv('FP-TOFU-300G', 'FairPrice Silken Tofu 300g', 'Chilled', [10, 20], 600),
+            createInv('MDW-GREEK-YGT-500G', 'Meadows Greek Yoghurt 500g', 'Chilled', [15, 25], 400),
+            createInv('FP-HAM-200G', 'FairPrice Honey Baked Ham 200g', 'Chilled', [30, 45], 300),
+            createInv('MDW-CREAM-250ML', 'Meadows Cooking Cream 250ml', 'Chilled', [40, 60], 250),
+            createInv('FP-PUDDING-4PK', 'FairPrice Mango Pudding 4-Pack', 'Chilled', [20, 30], 400),
+            createInv('PREGO-SAUCE-300G', 'Prego Carbonara Sauce 300g', 'Chilled', [30, 50], 300),
+            createInv('MDW-HUMMUS-200G', 'Meadows Classic Hummus 200g', 'Chilled', [14, 21], 150),
+
+            // Frozen
+            createInv('CP-SALMON-250G', 'CP Frozen Salmon Fillet 250g', 'Frozen', [60, 180], 600),
+            createInv('CP-NUGGET-1KG', 'CP Chicken Nuggets 1KG', 'Frozen', [90, 240], 900),
+            createInv('HW-PRAWN-1KG', 'Harvest Well Frozen Prawn 1KG', 'Frozen', [180, 500], 800),
+            createInv('BNJ-ICECREAM-473ML', 'Ben & Jerry\'s Choc Fudge 473ml', 'Frozen', [180, 365], 500),
+            createInv('FP-PIZZA-PEP-450G', 'FairPrice Frozen Pizza Pepperoni', 'Frozen', [120, 240], 400),
+            createInv('BIBIGO-DUMP-1KG', 'Bibigo Pork & Veg Dumplings 1KG', 'Frozen', [180, 365], 600),
+            createInv('FP-PRATA-30PK', 'FairPrice Roti Prata 30-Pack', 'Frozen', [180, 365], 800),
+            createInv('HW-PEAS-1KG', 'Harvest Well Frozen Peas 1KG', 'Frozen', [180, 500], 1000),
+            createInv('HW-CORN-1KG', 'Harvest Well Frozen Corn 1KG', 'Frozen', [180, 500], 1000),
+            createInv('HW-BERRIES-500G', 'Harvest Well Frozen Mixed Berries', 'Frozen', [180, 500], 400),
+            createInv('FP-FISHFILLET-800G', 'FairPrice Dory Fillet 800g', 'Frozen', [180, 365], 700),
+            createInv('CP-WINGS-1KG', 'CP Honey Wings 1KG', 'Frozen', [120, 240], 500),
+            createInv('FP-SPRINGROLL-500G', 'FairPrice Spring Rolls 500g', 'Frozen', [120, 240], 400),
+            
+            // Fresh
+            createInv('PAS-VEG-MIX-300G', 'Pasar Fresh Veg Mix 300g', 'Fresh', [2, 5], 1000),
+            createInv('PAS-SPINACH-250G', 'Pasar Spinach 250g', 'Fresh', [3, 7], 750),
+            createInv('ZES-KIWI-PACK', 'Zespri SunGold Kiwi Pack', 'Fresh', [7, 21], 600),
+            createInv('PAS-BROCCOLI-500G', 'Pasar Broccoli 500g', 'Fresh', [4, 8], 400),
+            createInv('PAS-CARROT-1KG', 'Pasar Australian Carrots 1KG', 'Fresh', [10, 20], 600),
+            createInv('AUS-APPLE-RED-6PK', 'Australian Red Apples 6-Pack', 'Fresh', [14, 30], 500),
+            createInv('SA-ORANGE-1KG', 'South African Oranges 1KG', 'Fresh', [14, 30], 500),
+            createInv('PAS-BANANA-1KG', 'Pasar Bananas 1KG', 'Fresh', [3, 6], 800),
+            createInv('PAS-LETTUCE-1PK', 'Pasar Iceberg Lettuce 1-Pack', 'Fresh', [5, 10], 300),
+            createInv('PAS-TOMATO-500G', 'Pasar Cherry Tomatoes 500g', 'Fresh', [5, 10], 450),
+            createInv('PAS-MUSHROOM-200G', 'Pasar White Mushrooms 200g', 'Fresh', [4, 7], 350),
+            createInv('KOR-STRAWBERRY-250G', 'Korean Strawberries 250g', 'Fresh', [2, 5], 200),
+            createInv('PAS-CABBAGE-1PC', 'Pasar Wombok Cabbage 1pc', 'Fresh', [7, 14], 300)
+        ];
+
+        // Function to clone master list and apply DC logic
+        function getDCInventory(dcId) {
+            return allProductMaster.map(prod => {
+                const p = { ...prod }; // Clone
+                
+                // --- FIX for Expiry Date ---
+                // Get the master product's days to expiry
+                const masterDaysToExpiry = getDaysToExpiry(prod.expiry);
+                // Vary it by +/- 30 days
+                const newStartDays = Math.max(1, masterDaysToExpiry - 30); // ensure it's not in the past
+                const newEndDays = masterDaysToExpiry + 30;
+                p.expiry = getRandomDate(newStartDays, newEndDays); // Give every DC item its own expiry
+                // --- END FIX ---
+
+                // Check if this DC should stock this item
+                if (p.shouldStock[dcId]) {
+                    // Create DC-specific inventory
+                    let baseQty = prod.onHand / 2; // Default portion
+                    if (dcId === 'BNDC') {
+                        baseQty = prod.onHand / 3; // BNDC has a smaller portion of everything
+                    } else if (dcId === 'PJDC' || dcId === 'JKDC') {
+                        baseQty = prod.onHand * 0.8; // Specialized DCs have more
+                    }
+
+                    p.onHand = rQty(baseQty); 
+                    p.allocated = rAlloc(p.onHand);
+                    p.inTransit = rTransit(prod.onHand / 10);
+                } else {
+                    // This DC *does not* stock this item
+                    p.onHand = 0;
+                    p.allocated = 0;
+                    p.inTransit = 0;
+                }
+                
+                return p;
+            });
+        }
+        
+        // Generate inventory for each DC
+        const ffdcInv = getDCInventory('FFDC');
+        const pjdcInv = getDCInventory('PJDC');
+        const jkdcInv = getDCInventory('JKDC');
+        const bndcInv = getDCInventory('BNDC');
+
+        const mockDataStore = {
+            'FFDC': {
+                kpis: {
+                    capacity: { ambient: { total: 50000, used: 1000 }, chilled: { total: 20000, used: 15000 }, frozen: { total: 20000, used: 18000 } },
+                    inventoryAccuracy: 98.2, damagedPct: 1.1,
+                    accuracyDetail: [
+                        { sku: 'MDW-MILK-1L', name: 'Meadows Fresh Milk 1L', sysQty: 500, physQty: 498, variance: -2 },
+                        { sku: 'PAS-VEG-MIX-300G', name: 'Pasar Fresh Veg Mix 300g', sysQty: 1000, physQty: 990, variance: -10 }
+                    ],
+                    damageDetail: [
+                        { sku: 'PAS-BANANA-1KG', name: 'Pasar Bananas 1KG', qty: 20, reason: 'Expired' },
+                        { sku: 'CP-SALMON-250G', name: 'CP Frozen Salmon Fillet 250g', qty: 5, reason: 'Damaged Box' }
+                    ]
+                },
+                inventory: ffdcInv
+            },
+            'PJDC': {
+                kpis: {
+                    capacity: { ambient: { total: 30000, used: 22000 }, chilled: { total: 10000, used: 500 }, frozen: { total: 10000, used: 500 } },
+                    inventoryAccuracy: 99.1, damagedPct: 0.8,
+                    accuracyDetail: [
+                        { sku: 'FP-RICE-5KG', name: 'FairPrice Jasmine Rice 5KG', sysQty: 1500, physQty: 1501, variance: 1 }
+                    ],
+                    damageDetail: [
+                        { sku: 'FP-WATER-12L', name: 'FairPrice Bottled Water 12x1L', qty: 3, reason: 'Forklift Damage' },
+                        { sku: 'YW-SHIRAZ-750ML', name: 'Yellow Tail Shiraz 750ml', qty: 1, reason: 'Broken Bottle' }
+                    ]
+                },
+                inventory: pjdcInv
+            },
+            'JKDC': {
+                kpis: {
+                    capacity: { ambient: { total: 40000, used: 35000 }, chilled: { total: 15000, used: 1000 }, frozen: { total: 15000, used: 1000 } },
+                    inventoryAccuracy: 97.5, damagedPct: 1.5,
+                     accuracyDetail: [
+                        { sku: 'KITKAT-4F-12PK', name: 'KitKat 4 Finger Multipack', sysQty: 2000, physQty: 1980, variance: -20 },
+                        { sku: 'MAGGI-NOODLE-5PK', name: 'Maggi Instant Noodles 5-Pack', sysQty: 2000, physQty: 1995, variance: -5 }
+                    ],
+                    damageDetail: [
+                        { sku: 'PRINGLES-ORIG-147G', name: 'Pringles Original 147g', qty: 15, reason: 'Crushed' }
+                    ]
+                },
+                inventory: jkdcInv
+            },
+            'BNDC': {
+                kpis: {
+                    capacity: { ambient: { total: 35000, used: 25000 }, chilled: { total: 5000, used: 4500 }, frozen: { total: 12000, used: 9000 } },
+                    inventoryAccuracy: 99.5, damagedPct: 0.5,
+                    accuracyDetail: [
+                        { sku: 'FP-EGGS-10PK', name: 'FairPrice Fresh Eggs 10-Pack', sysQty: 500, physQty: 499, variance: -1 }
+                    ],
+                    damageDetail: [
+                        { sku: 'KOR-STRAWBERRY-250G', name: 'Korean Strawberries 250g', qty: 5, reason: 'Expired (E-Com)' }
+                    ]
+                },
+                inventory: bndcInv
+            }
+        };
+        
+        const warehouses = [
+            { id: 'FFDC', name: 'FFDC', icon: 'Warehouse' },
+            { id: 'PJDC', name: 'PJDC', icon: 'Warehouse' },
+            { id: 'JKDC', name: 'JKDC', icon: 'Warehouse' },
+            { id: 'BNDC', name: 'BNDC', icon: 'Warehouse' }
+        ];
+
+        // --- Utility Functions ---
+        const formatNumber = (num) => num.toLocaleString('en-US');
+        const formatPercent = (num) => `${num.toFixed(1)}%`;
+
+        // --- Global State ---
+        let currentWarehouseId = 'enterprise';
+        let currentReportId = 'ageing';
+
+        // --- Core Application Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const navContainer = document.getElementById('warehouse-nav');
+            const reportNavContainer = document.getElementById('report-nav');
+            const tableHead = document.getElementById('inventory-table-head');
+            const tableBody = document.getElementById('inventory-table-body');
+            const mainHeader = document.getElementById('main-header');
+            const reportTitle = document.getElementById('report-title');
+            const reportSubtitle = document.getElementById('report-subtitle');
+            
+            // KPI Elements
+            const kpiVal1 = document.getElementById('kpi-value-1'); // Total SKU
+            const kpiVal2 = document.getElementById('kpi-value-2'); // Capacity %
+            const kpiBreakdown2 = document.getElementById('kpi-breakdown-2'); // Capacity Breakdown
+            const kpiVal3 = document.getElementById('kpi-value-3'); // Accuracy %
+            const kpiVal4 = document.getElementById('kpi-value-4'); // Damaged %
+            
+            const kpiIcon1 = document.getElementById('kpi-icon-1');
+            const kpiIcon2 = document.getElementById('kpi-icon-2');
+            const kpiIcon3 = document.getElementById('kpi-icon-3');
+            const kpiIcon4 = document.getElementById('kpi-icon-4');
+            const navIconLogo = document.getElementById('nav-icon-logo');
+
+            // --- Mount Icons ---
+            navIconLogo.innerHTML = getIconSVG('Boxes');
+            kpiIcon1.innerHTML = getIconSVG('Package');
+            kpiIcon2.innerHTML = getIconSVG('Database');
+            kpiIcon3.innerHTML = getIconSVG('ClipboardCheck');
+            kpiIcon4.innerHTML = getIconSVG('ShieldAlert');
+            
+            // --- Data Processing Functions ---
+            
+            function getAggregatedData() {
+                let aggAccuracy = [];
+                let aggDamagedPct = [];
+                let inventoryMap = new Map();
+                let aggCapacity = {
+                    ambient: { total: 0, used: 0 },
+                    chilled: { total: 0, used: 0 },
+                    frozen: { total: 0, used: 0 }
+                };
+                let aggAccuracyDetail = [];
+                let aggDamageDetail = [];
+                let activeSKUs = new Set();
+
+                warehouses.forEach(wh => {
+                    const data = mockDataStore[wh.id];
+                    // Aggregate KPIs
+                    aggCapacity.ambient.total += data.kpis.capacity.ambient.total;
+                    aggCapacity.ambient.used += data.kpis.capacity.ambient.used;
+                    aggCapacity.chilled.total += data.kpis.capacity.chilled.total;
+                    aggCapacity.chilled.used += data.kpis.capacity.chilled.used;
+                    aggCapacity.frozen.total += data.kpis.capacity.frozen.total;
+                    aggCapacity.frozen.used += data.kpis.capacity.frozen.used;
+                    
+                    aggAccuracy.push(data.kpis.inventoryAccuracy);
+                    aggDamagedPct.push(data.kpis.damagedPct);
+                    
+                    aggAccuracyDetail = aggAccuracyDetail.concat(data.kpis.accuracyDetail.map(d => ({ ...d, wh: wh.id })));
+                    aggDamageDetail = aggDamageDetail.concat(data.kpis.damageDetail.map(d => ({ ...d, wh: wh.id })));
+
+                    // Aggregate Inventory
+                    data.inventory.forEach(product => {
+                        if (product.onHand > 0) {
+                            activeSKUs.add(product.sku);
+                        }
+                        if (inventoryMap.has(product.sku)) {
+                            const existing = inventoryMap.get(product.sku);
+                            existing.onHand += product.onHand;
+                            existing.allocated += product.allocated;
+                            existing.inTransit += product.inTransit;
+                            if (product.expiry < existing.expiry) {
+                                existing.expiry = product.expiry;
+                            }
+                        } else {
+                            inventoryMap.set(product.sku, { ...product });
+                        }
+                    });
+                });
+
+                const totalUsed = aggCapacity.ambient.used + aggCapacity.chilled.used + aggCapacity.frozen.used;
+                const totalCapacity = aggCapacity.ambient.total + aggCapacity.chilled.total + aggCapacity.frozen.total;
+                
+                const kpis = {
+                    totalSkuCount: activeSKUs.size,
+                    capacity: aggCapacity,
+                    overallCapacityPct: (totalUsed / totalCapacity) * 100,
+                    inventoryAccuracy: aggAccuracy.reduce((a, b) => a + b, 0) / aggAccuracy.length,
+                    damagedPct: aggDamagedPct.reduce((a, b) => a + b, 0) / aggDamagedPct.length,
+                    accuracyDetail: aggAccuracyDetail,
+                    damageDetail: aggDamageDetail
+                };
+                
+                return { kpis, inventory: Array.from(inventoryMap.values()) };
+            }
+
+            // --- Render Functions ---
+            
+            function renderStockAgeing(products) {
+                reportTitle.textContent = 'Stock Ageing Report (Worst-Of)';
+                reportSubtitle.textContent = 'Products sorted by nearest expiry date.';
+                tableHead.innerHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Storage Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expiry Date</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Days to Expiry</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">On Hand Qty</th>
+                    </tr>
+                `;
+                
+                const processed = products
+                    .map(p => ({ ...p, daysToExpiry: getDaysToExpiry(p.expiry) }))
+                    .filter(p => p.onHand > 0)
+                    .sort((a, b) => a.daysToExpiry - b.daysToExpiry);
+                
+                let tableHTML = '';
+                processed.forEach(product => {
+                    let expiryClass = 'text-green-600';
+                    if (product.daysToExpiry < 7) expiryClass = 'text-red-600 font-bold';
+                    else if (product.daysToExpiry < 30) expiryClass = 'text-yellow-600 font-semibold';
+                    
+                    const typeClass = product.type === 'Ambient' ? 'bg-yellow-100 text-yellow-800' :
+                                      product.type === 'Chilled' ? 'bg-blue-100 text-blue-800' :
+                                      product.type === 'Frozen' ? 'bg-cyan-100 text-cyan-800' :
+                                      'bg-green-100 text-green-800';
+
+                    tableHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${product.sku}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${product.name}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${typeClass}">${product.type}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formatDate(product.expiry)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-right ${expiryClass}">${product.daysToExpiry} days</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 text-right">${formatNumber(product.onHand)}</td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = tableHTML || `<tr><td colspan="6" class="text-center p-8 text-gray-500">No inventory on hand for this location.</td></tr>`;
+            }
+
+            function renderVelocity(products) {
+                reportTitle.textContent = 'Inventory Velocity Report';
+                reportSubtitle.textContent = 'Products classified by sales velocity (ABC Analysis).';
+                tableHead.innerHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Velocity (ABC)</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">On Hand</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Allocated</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Available</th>
+                    </tr>
+                `;
+
+                const processed = products
+                    .filter(p => p.onHand > 0)
+                    .sort((a, b) => a.salesVelocity.localeCompare(b.salesVelocity)); // Sort by A, B, C
+                
+                let tableHTML = '';
+                processed.forEach(product => {
+                    const available = product.onHand - product.allocated;
+                    const veloClass = product.salesVelocity === 'A' ? 'bg-red-100 text-red-800' :
+                                      product.salesVelocity === 'B' ? 'bg-yellow-100 text-yellow-800' :
+                                      'bg-gray-100 text-gray-800';
+                    const veloText = product.salesVelocity === 'A' ? 'A (Fast Mover)' :
+                                     product.salesVelocity === 'B' ? 'B (Medium Mover)' :
+                                     'C (Slow Mover)';
+
+                    tableHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${product.sku}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${product.name}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${veloClass}">${veloText}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(product.onHand)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(product.allocated)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-right ${available < 0 ? 'text-red-600' : 'text-green-600'}">
+                                ${formatNumber(available)}
+                            </td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = tableHTML || `<tr><td colspan="6" class="text-center p-8 text-gray-500">No inventory on hand for this location.</td></tr>`;
+            }
+            
+            function renderStockout(products) {
+                reportTitle.textContent = 'Stockout Report';
+                reportSubtitle.textContent = 'Items that are out of stock (On Hand = 0) but should be stocked at this location.';
+                tableHead.innerHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Storage Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Velocity</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">In Transit</th>
+                    </tr>
+                `;
+
+                const processed = products.filter(p => {
+                    if (currentWarehouseId === 'enterprise') {
+                         return p.onHand <= 0 && (p.allocated > 0 || p.salesVelocity === 'A'); // Show enterprise OOS for A-movers or allocated
+                    }
+                    // Filter for items that *should* be stocked here but are 0
+                    return p.shouldStock[currentWarehouseId] && p.onHand <= 0;
+                });
+                
+                let tableHTML = '';
+                processed.forEach(product => {
+                    const veloClass = product.salesVelocity === 'A' ? 'text-red-600 font-bold' :
+                                      product.salesVelocity === 'B' ? 'text-yellow-600' : 'text-gray-500';
+                    
+                    tableHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${product.sku}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${product.name}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${product.type}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${veloClass}">${product.salesVelocity}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(product.inTransit)}</td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = tableHTML || `<tr><td colspan="5" class="text-center p-8 text-gray-500">No stockouts at this location.</td></tr>`;
+            }
+            
+            function renderAccuracy(detail) {
+                reportTitle.textContent = 'Inventory Accuracy Detail';
+                reportSubtitle.textContent = 'Detailed log of cycle count variances.';
+                
+                let headHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+                `;
+                if (currentWarehouseId === 'enterprise') {
+                    headHTML += `<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>`;
+                }
+                headHTML += `
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">System Qty</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Physical Qty</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Variance</th>
+                    </tr>
+                `;
+                tableHead.innerHTML = headHTML;
+                
+                let tableHTML = '';
+                detail.forEach(item => {
+                    const varianceClass = item.variance !== 0 ? 'text-red-600 font-bold' : 'text-green-600';
+                    tableHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.sku}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.name}</td>
+                    `;
+                    if (currentWarehouseId === 'enterprise') {
+                        tableHTML += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.wh}</td>`;
+                    }
+                    tableHTML += `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(item.sysQty)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(item.physQty)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-right ${varianceClass}">${formatNumber(item.variance)}</td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = tableHTML || `<tr><td colspan="6" class="text-center p-8 text-gray-500">No accuracy variances for this location.</td></tr>`;
+            }
+            
+            function renderDamage(detail) {
+                reportTitle.textContent = 'Damaged Goods Report';
+                reportSubtitle.textContent = 'Detailed log of all damaged items and write-offs.';
+                
+                let headHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SKU</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+                `;
+                if (currentWarehouseId === 'enterprise') {
+                    headHTML += `<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Warehouse</th>`;
+                }
+                headHTML += `
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Qty Written Off</th>
+                    </tr>
+                `;
+                tableHead.innerHTML = headHTML;
+
+                let tableHTML = '';
+                detail.forEach(item => {
+                    tableHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.sku}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.name}</td>
+                    `;
+                    if (currentWarehouseId === 'enterprise') {
+                        tableHTML += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.wh}</td>`;
+                    }
+                    tableHTML += `
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-red-600">${item.reason}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 text-right">${formatNumber(item.qty)}</td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = tableHTML || `<tr><td colspan="5" class="text-center p-8 text-gray-500">No damaged goods for this location.</td></tr>`;
+            }
+
+
+            // --- Main Update Function ---
+            function updateDashboard() {
+                let inventory, kpis, headerText;
+
+                if (currentWarehouseId === 'enterprise') {
+                    const aggData = getAggregatedData();
+                    inventory = aggData.inventory;
+                    kpis = aggData.kpis;
+                    headerText = 'Enterprise Dashboard';
+                } else {
+                    const data = mockDataStore[currentWarehouseId];
+                    inventory = data.inventory;
+                    // --- FIX: Deep clone the kpis object to prevent any potential reference issues ---
+                    kpis = JSON.parse(JSON.stringify(data.kpis));
+                    // ---
+                    
+                    // Recalculate derived KPIs for the single WH
+                    const totalUsed = kpis.capacity.ambient.used + kpis.capacity.chilled.used + kpis.capacity.frozen.used;
+                    const totalCapacity = kpis.capacity.ambient.total + kpis.capacity.chilled.total + kpis.capacity.frozen.total;
+                    kpis.overallCapacityPct = (totalUsed / totalCapacity) * 100;
+                    kpis.totalSkuCount = new Set(inventory.filter(p => p.onHand > 0).map(p => p.sku)).size;
+                    
+                    headerText = `${warehouses.find(w => w.id === currentWarehouseId).name} Dashboard`;
+                }
+                
+                mainHeader.textContent = headerText;
+
+                // --- Update KPIs ---
+                kpiVal1.textContent = formatNumber(kpis.totalSkuCount);
+                kpiVal2.textContent = formatPercent(kpis.overallCapacityPct);
+                
+                const cap = kpis.capacity;
+                const ambPct = (cap.ambient.total > 0 ? (cap.ambient.used / cap.ambient.total) : 0) * 100;
+                const chlPct = (cap.chilled.total > 0 ? (cap.chilled.used / cap.chilled.total) : 0) * 100;
+                const frzPct = (cap.frozen.total > 0 ? (cap.frozen.used / cap.frozen.total) : 0) * 100;
+                
+                kpiBreakdown2.innerHTML = `
+                    <span class="font-semibold text-yellow-700">Ambient:</span> ${formatPercent(ambPct)} | 
+                    <span class="font-semibold text-blue-700">Chilled:</span> ${formatPercent(chlPct)} | 
+                    <span class="font-semibold text-cyan-700">Frozen:</span> ${formatPercent(frzPct)}
+                `;
+
+                kpiVal3.textContent = formatPercent(kpis.inventoryAccuracy);
+                kpiVal4.textContent = formatPercent(kpis.damagedPct);
+
+                // --- Render the correct report ---
+                switch (currentReportId) {
+                    case 'ageing':
+                        renderStockAgeing(inventory);
+                        break;
+                    case 'velocity':
+                        renderVelocity(inventory);
+                        break;
+                    case 'stockout':
+                        renderStockout(inventory);
+                        break;
+                    case 'accuracy':
+                        renderAccuracy(kpis.accuracyDetail);
+                        break;
+                    case 'damage':
+                        renderDamage(kpis.damageDetail);
+                        break;
+                }
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.id === currentWarehouseId) link.classList.add('active');
+                });
+                
+                // Update active report tab
+                document.querySelectorAll('.report-tab').forEach(tab => {
+                    // Remove active state classes
+                    tab.classList.remove('text-red-600', 'border-red-600');
+                    // Add default state classes
+                    tab.classList.add('text-gray-600', 'border-transparent');
+
+                    if (tab.dataset.report === currentReportId) {
+                        // Remove default state classes
+                        tab.classList.remove('text-gray-600', 'border-transparent');
+                        // Add active state classes
+                        tab.classList.add('text-red-600', 'border-red-600');
+                    }
+                });
+            }
+
+            // --- Initialize Navigation ---
+            let navHTML = `
+                <li>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg m-2 nav-link" data-id="enterprise">
+                        <span id="nav-icon-enterprise">
+                            ${getIconSVG('Home')}
+                        </span>
+                        <span class="font-medium">Enterprise View</span>
+                    </a>
+                </li>
+                <li><hr class="my-2 mx-4 border-gray-200"></li>
+            `;
+
+            warehouses.forEach(wh => {
+                navHTML += `
+                    <li>
+                        <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg m-2 nav-link" data-id="${wh.id}">
+                            <span id="nav-icon-${wh.id}">
+                                ${getIconSVG(wh.icon)}
+                            </span>
+                            <span class="font-medium">${wh.name}</span>
+                        </a>
+                    </li>
+                `;
+            });
+            navContainer.innerHTML = navHTML;
+            
+            // --- Add Event Listeners ---
+            navContainer.addEventListener('click', (e) => {
+                e.preventDefault();
+                const link = e.target.closest('.nav-link');
+                if (link && link.dataset.id !== currentWarehouseId) {
+                    currentWarehouseId = link.dataset.id;
+                    updateDashboard();
+                }
+            });
+            
+            reportNavContainer.addEventListener('click', (e) => {
+                e.preventDefault();
+                const tab = e.target.closest('.report-tab');
+                if (tab && tab.dataset.report !== currentReportId) {
+                    currentReportId = tab.dataset.report;
+                    updateDashboard();
+                }
+            });
+
+            // --- Initial Load ---
+            updateDashboard();
+        });
+
+    </script>
+</body>
+</html>
