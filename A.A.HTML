@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS to ASRS Task Flow</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 3. Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        /* Custom scrollbar for task lists */
+        .task-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .task-list::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+            border-radius: 10px;
+        }
+        .task-list::-webkit-scrollbar-thumb {
+            background: #4b5563; /* bg-gray-600 */
+            border-radius: 10px;
+        }
+        .task-list::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* bg-gray-500 */
+        }
+        /* Arrow icon style */
+        .flow-arrow {
+            width: 48px;
+            height: 48px;
+            color: #4b5563; /* text-gray-600 */
+        }
+    </style>
+</head>
+<body class="text-gray-100 p-4 md:p-8">
+
+    <div class="max-w-full mx-auto">
+        <!-- Header -->
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold text-white">Automation Agent Dashboard</h1>
+            <p class="text-lg text-gray-400">Simulation Dashboard</p>
+        </header>
+
+        <!-- KPI Metrics -->
+        <div class="grid grid-cols-3 gap-4 mb-3">
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-blue-400 uppercase">Pending (WMS)</div>
+                <div id="kpi-pending" class="text-3xl font-bold">0</div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-purple-400 uppercase">In-Progress (Agent)</div>
+                <div id="kpi-agent" class="text-3xl font-bold">0</div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-teal-400 uppercase">Executing (WCS)</div>
+                <div id="kpi-wcs" class="text-3xl font-bold">0</div>
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-green-400 uppercase">Total Tasks Completed</div>
+                <div id="kpi-completed-total" class="text-3xl font-bold">0</div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-gray-400 uppercase">Agent Tasks Sent</div>
+                <div id="kpi-agent-sent-total" class="text-3xl font-bold">0</div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg shadow-lg">
+                <div class="text-sm font-medium text-gray-400 uppercase">Avg. WCS Confirm Time</div>
+                <div id="kpi-wcs-avg-time" class="text-3xl font-bold">N/A</div>
+            </div>
+        </div>
+
+        <!-- Main Content: Columns -->
+        <div class="flex flex-col md:flex-row gap-4">
+
+            <!-- Column 1: Infor WMS -->
+            <div class="flex-1 bg-gray-800 rounded-lg shadow-lg p-4 flex flex-col">
+                <h2 class="text-lg font-semibold text-blue-300 border-b border-blue-500 pb-2 mb-4">
+                    1. Infor WMS (Host)
+                </h2>
+                <div id="col-wms" class="task-list flex-1 overflow-y-auto pr-2" style="max-height: 60vh;">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </div>
+
+            <!-- Arrow 1 -->
+            <div class="hidden md:flex flex-col items-center justify-center px-2">
+                <svg class="flow-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+                <span class="text-xs text-gray-500 mt-1">API</span>
+            </div>
+
+            <!-- Column 2: Automation Agent -->
+            <div class="flex-1 bg-gray-800 rounded-lg shadow-lg p-4 flex flex-col">
+                <div class="flex justify-between items-center border-b border-purple-500 pb-2 mb-4">
+                    <h2 class="text-lg font-semibold text-purple-300">
+                        2. Automation Agent
+                    </h2>
+                    <button id="show-xpath-btn" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1 rounded-md transition-colors">
+                        Show Logic
+                    </button>
+                </div>
+                <div id="col-agent" class="task-list flex-1 overflow-y-auto pr-2" style="max-height: 60vh;">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </div>
+
+            <!-- Arrow 2 -->
+            <div class="hidden md:flex flex-col items-center justify-center px-2">
+                <svg class="flow-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+                <span class="text-xs text-gray-500 mt-1">Telegram</span>
+            </div>
+
+            <!-- Column 3: WCS -->
+            <div class="flex-1 bg-gray-800 rounded-lg shadow-lg p-4 flex flex-col">
+                <h2 class="text-lg font-semibold text-teal-300 border-b border-teal-500 pb-2 mb-4">
+                    3. WCS (Control)
+                </h2>
+                <div id="col-wcs" class="task-list flex-1 overflow-y-auto pr-2" style="max-height: 60vh;">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </div>
+
+            <!-- Arrow 3 -->
+            <div class="hidden md:flex flex-col items-center justify-center px-2">
+                <svg class="flow-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+                <span class="text-xs text-gray-500 mt-1">Direct I/O</span>
+            </div>
+
+            <!-- Column 4: Hardware (ASRS / Sorters) -->
+            <div class="flex-1 bg-gray-800 rounded-lg shadow-lg p-4 flex flex-col">
+                <h2 class="text-lg font-semibold text-green-300 border-b border-green-500 pb-2 mb-4">
+                    4. ASRS
+                </h2>
+                <div id="col-hardware" class="task-list flex-1 overflow-y-auto pr-2" style="max-height: 60vh;">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Bottom Row: Errors and Logs (REMOVED) -->
+        
+    </div>
+
+    <!-- XPath Modal -->
+    <div id="xpath-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div id="modal-content" class="bg-gray-800 rounded-lg shadow-2xl max-w-2xl w-full p-6 relative overflow-y-auto" style="max-height: 90vh;">
+            <h3 class="text-xl font-semibold text-white mb-4">Sample WMS to WCS Transformation (XSLT/XPath)</h3>
+            
+            <p class="text-sm text-gray-400 mb-2">The agent translates the WMS XML task into a WCS-specific API call. This is often done with XSLT (which uses XPath).</p>
+            
+            <!-- Close Button -->
+            <button id="close-modal-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+            
+            <div class="space-y-4">
+                <!-- Section 1: Infor WMS Input -->
+                <div>
+                    <h4 class="font-medium text-purple-300">1. Infor WMS Task (Input XML)</h4>
+                    <pre class="bg-gray-900 text-white p-3 rounded-md text-xs overflow-x-auto"><code>&lt;WmsTask&gt;
+    &lt;Header&gt;
+        &lt;TaskType&gt;PICK&lt;/TaskType&gt;
+        &lt;TaskId&gt;T-12345&lt;/TaskId&gt;
+    &lt;/Header&gt;
+    &lt;Details&gt;
+        &lt;SKU&gt;CP Shrimp Wonton&lt;/SKU&gt;
+        &lt;Quantity&gt;50&lt;/Quantity&gt;
+        &lt;Source&gt;FROZEN-ASRS-R1-C2-L3&lt;/Source&gt;
+        &lt;Destination&gt;PICK-STATION-1&lt;/Destination&gt;
+    &lt;/Details&gt;
+&lt;/WmsTask&gt;</code></pre>
+                </div>
+                
+                <!-- Section 2: XSLT/XPath Transformation -->
+                <div>
+                    <h4 class="font-medium text-purple-300">2. Transformation Logic (using XPath)</h4>
+                    <pre class="bg-gray-900 text-white p-3 rounded-md text-xs overflow-x-auto"><code>&lt;!-- This XSLT snippet transforms the WMS XML --&gt;
+&lt;xsl:template match="/WmsTask"&gt;
+    &lt;WcsApiCall&gt;
+        &lt;!-- Use XPath to select and map values --&gt;
+        &lt;command&gt;
+            &lt;xsl:value-of select="Header/TaskType"/&gt;
+        &lt;/command&gt;
+        &lt;lpn&gt;
+            &lt;xsl:value-of select="Header/TaskId"/&gt;
+        &lt;/lpn&gt;
+        &lt;item&gt;
+            &lt;xsl:value-of select="Details/SKU"/&gt;
+        &lt;/item&gt;
+        &lt;dest&gt;
+            &lt;xsl:value-of select="Details/Destination"/&gt;
+        &lt;/dest&gt;
+    &lt;/WcsApiCall&gt;
+&lt;/xsl:template&gt;</code></pre>
+                </div>
+
+                <!-- Section 3: WCS API Output -->
+                <div>
+                    <h4 class="font-medium text-purple-300">3. WCS API Call (Output XML)</h4>
+                    <pre class="bg-gray-900 text-white p-3 rounded-md text-xs overflow-x-auto"><code>&lt;WcsApiCall&gt;
+    &lt;command&gt;PICK&lt;/command&gt;
+    &lt;lpn&gt;T-12345&lt;/lpn&gt;
+    &lt;item&gt;CP Shrimp Wonton&lt;/item&gt;
+    &lt;dest&gt;PICK-STATION-1&lt;/dest&gt;
+&lt;/WcsApiCall&gt;</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. JavaScript Simulation Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- STATE ---
+            let tasks = [];
+            let taskIdCounter = 1;
+            let totalTasksCompleted = 0;
+            let totalAgentTasksSent = 0;
+            let totalWcsConfirmationTime = 0;
+            let totalWcsTasksConfirmed = 0;
+
+            // --- DOM ELEMENTS ---
+            const cols = {
+                wms: document.getElementById('col-wms'),
+                agent: document.getElementById('col-agent'),
+                wcs: document.getElementById('col-wcs'),
+                hardware: document.getElementById('col-hardware'),
+                // errors: document.getElementById('col-errors') // Removed
+            };
+            
+            const kpis = {
+                pending: document.getElementById('kpi-pending'),
+                agent: document.getElementById('kpi-agent'),
+                wcs: document.getElementById('kpi-wcs'),
+                // errors: document.getElementById('kpi-errors'), // Removed
+                completedTotal: document.getElementById('kpi-completed-total'),
+                agentSentTotal: document.getElementById('kpi-agent-sent-total'),
+                wcsAvgTime: document.getElementById('kpi-wcs-avg-time')
+            };
+            
+            // New Modal elements
+            const modal = document.getElementById('xpath-modal');
+            const showXPathBtn = document.getElementById('show-xpath-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            
+            // const logConsole = document.getElementById('log-console'); // Removed
+
+            // --- MOCK DATA ---
+            const TASK_TYPES = ['PUTAWAY', 'PICK'];
+            const HARDWARE = ['FROZEN ASRS']; // Updated destination as requested
+            const SKUS = [
+                'BERRYFIELD Blueberries', 
+                'CP Shrimp Wonton', 
+                'Freezepak Nuggets', 
+                "Tay's Crispy Chicken", // Changed single quotes to double quotes to handle the apostrophe
+                'Arumi Japchae Pasta', 
+                'Sajo Mozzarella Corndogs', 
+                'FairPrice Fishball w/ Roe', 
+                'Dr Oetker Ristorante Pizza'
+            ];
+            
+            // --- LOGGING (REMOVED) ---
+
+            // --- TASK CREATION ---
+            function createNewTask() {
+                const type = TASK_TYPES[Math.floor(Math.random() * TASK_TYPES.length)];
+                const task = {
+                    id: `T-${taskIdCounter++}`,
+                    type: type,
+                    sku: SKUS[Math.floor(Math.random() * SKUS.length)],
+                    destination: HARDWARE[Math.floor(Math.random() * HARDWARE.length)],
+                    status: 'Pending', // WMS
+                    stage: 'wms',
+                    createdAt: Date.now()
+                };
+                tasks.push(task);
+                // logMessage(`WMS created new ${type} task: ${task.id} for ${task.destination}`, 'INFO'); // Removed
+            }
+            
+            // --- TASK CARD HTML ---
+            function getTaskCardHTML(task) {
+                let statusColor = 'bg-blue-600';
+                if (task.stage === 'agent') statusColor = 'bg-purple-600';
+                if (task.stage === 'wcs') statusColor = 'bg-teal-600';
+                if (task.stage === 'hardware') statusColor = 'bg-green-600';
+                // if (task.stage === 'errors') statusColor = 'bg-red-600'; // Removed
+
+                return `
+                    <div class="task-card bg-gray-700 rounded-lg p-3 mb-3 shadow-md border-l-4 ${statusColor.replace('bg', 'border')}">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-white">${task.id}</span>
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full ${statusColor} text-white">${task.type}</span>
+                        </div>
+                        <div class="text-sm text-gray-300">
+                            <strong>SKU:</strong> ${task.sku}
+                        </div>
+                        <div class="text-sm text-gray-300">
+                            <strong>Target:</strong> ${task.destination}
+                        </div>
+                        <div class="text-xs text-gray-400 mt-2">
+                            Status: ${task.status}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- RENDER ---
+            function updateDashboard() {
+                // 0. Clear all columns
+                cols.wms.innerHTML = '';
+                cols.agent.innerHTML = '';
+                cols.wcs.innerHTML = '';
+                cols.hardware.innerHTML = '';
+                // cols.errors.innerHTML = ''; // Removed
+
+                // 1. Filter tasks into columns
+                const taskGroups = {
+                    wms: tasks.filter(t => t.stage === 'wms'),
+                    agent: tasks.filter(t => t.stage === 'agent'),
+                    wcs: tasks.filter(t => t.stage === 'wcs'),
+                    hardware: tasks.filter(t => t.stage === 'hardware'),
+                    // errors: tasks.filter(t => t.stage === 'errors') // Removed
+                };
+
+                // 2. Render tasks in their respective columns
+                taskGroups.wms.forEach(task => cols.wms.innerHTML += getTaskCardHTML(task));
+                taskGroups.agent.forEach(task => cols.agent.innerHTML += getTaskCardHTML(task));
+                taskGroups.wcs.forEach(task => cols.wcs.innerHTML += getTaskCardHTML(task));
+                taskGroups.hardware.forEach(task => cols.hardware.innerHTML += getTaskCardHTML(task));
+                // taskGroups.errors.forEach(task => cols.errors.innerHTML += getTaskCardHTML(task)); // Removed
+                
+                // 3. Update KPIs
+                kpis.pending.textContent = taskGroups.wms.length;
+                kpis.agent.textContent = taskGroups.agent.length;
+                kpis.wcs.textContent = taskGroups.wcs.length;
+                // kpis.errors.textContent = taskGroups.errors.length; // Removed
+                
+                // 4. Update new KPIs
+                kpis.completedTotal.textContent = totalTasksCompleted;
+                kpis.agentSentTotal.textContent = totalAgentTasksSent;
+                kpis.wcsAvgTime.textContent = (totalWcsTasksConfirmed > 0) ? (totalWcsConfirmationTime / totalWcsTasksConfirmed).toFixed(1) + 's' : 'N/A';
+            }
+
+            // --- SIMULATION LOGIC ---
+            function simulationLoop() {
+                // 1. Randomly create new tasks
+                if (Math.random() < 0.25) { // 25% chance each tick to create a task
+                    createNewTask();
+                }
+
+                // 2. Process tasks through the pipeline
+                tasks.forEach(task => {
+                    switch (task.stage) {
+                        case 'wms':
+                            // 30% chance to move from WMS to Agent
+                            if (Math.random() < 0.3) {
+                                task.stage = 'agent';
+                                task.status = 'Translating...';
+                                task.agentAt = Date.now();
+                                // logMessage(`Task ${task.id} sent to Automation Agent for translation.`, 'INFO'); // Removed
+                            }
+                            break;
+                        
+                        case 'agent':
+                            // 40% chance to move from Agent to WCS
+                            if (Math.random() < 0.4) {
+                                // 5% chance of an error at the agent (REMOVED)
+                                task.stage = 'wcs';
+                                task.status = 'Executing...';
+                                task.wcsAt = Date.now();
+                                totalAgentTasksSent++;
+                                // logMessage(`Agent sent task ${task.id} to WCS.`, 'INFO'); // Removed
+                            }
+                            break;
+
+                        case 'wcs':
+                            // 50% chance to move from WCS to Hardware
+                            if (Math.random() < 0.5) {
+                                task.stage = 'hardware';
+                                task.status = 'Completed';
+                                task.completedAt = Date.now();
+                                
+                                // Update metrics
+                                totalTasksCompleted++;
+                                const wcsTime = (task.completedAt - task.wcsAt) / 1000; // in seconds
+                                totalWcsConfirmationTime += wcsTime;
+                                totalWcsTasksConfirmed++;
+                                
+                                // logMessage(`WCS confirms task ${task.id} completed by ${task.destination}.`, 'SUCCESS'); // Removed
+                            }
+                            break;
+
+                        case 'hardware':
+                            // 10% chance to be "archived" (removed)
+                            if (Math.random() < 0.1) {
+                                task.stage = 'archived';
+                            }
+                            break;
+                    }
+                });
+                
+                // Remove archived tasks
+                tasks = tasks.filter(t => t.stage !== 'archived');
+
+                // 4. Re-render the UI
+                updateDashboard();
+            }
+
+            // --- START ---
+            // logMessage('Dashboard initialized. Starting simulation...', 'WARN'); // Removed
+            setInterval(simulationLoop, 1200); // Run simulation loop every 1.2 seconds
+
+            // --- Modal Logic ---
+            showXPathBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+            });
+
+            // Close modal if user clicks on the backdrop
+            modal.addEventListener('click', (e) => {
+                // Check if the click is on the backdrop (modal) itself, not the content
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
