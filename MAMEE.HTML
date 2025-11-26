@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mamee Ambient Supply Chain Control Tower</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* 1. RESET & CORE */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f1f5f9; height: 100vh; display: flex; overflow: hidden; }
+
+        /* 2. SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background-color: #1e1e2d;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo-area {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            background-color: #13131f;
+            font-weight: 700;
+            font-size: 18px;
+            border-bottom: 1px solid #2d2d3f;
+        }
+        
+        .logo-icon { color: #dc2626; margin-right: 10px; font-size: 24px; }
+
+        .nav-scroll { flex: 1; overflow-y: auto; padding: 20px 0; }
+
+        .nav-header {
+            padding: 10px 20px 5px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #6c6c80;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Navigation Item Styling */
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #a2a3b7;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+        }
+
+        .nav-btn:hover { background-color: #2b2b40; color: #fff; }
+        
+        .nav-btn.active {
+            background-color: #2b2b40;
+            color: #fff;
+            border-left-color: #dc2626; /* Active Red Border */
+        }
+
+        .nav-btn i { width: 24px; margin-right: 10px; font-size: 16px; text-align: center; }
+
+        .nav-divider { height: 1px; background-color: #2d2d3f; margin: 10px 20px; }
+
+        /* 3. MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-header {
+            height: 64px;
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            flex-shrink: 0;
+        }
+
+        .breadcrumb { font-size: 14px; color: #64748b; font-weight: 600; }
+
+        .user-area { display: flex; align-items: center; gap: 15px; font-size: 13px; color: #334155; font-weight: 600; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #cbd5e1; display: grid; place-items: center; color: #fff; }
+
+        /* 4. DASHBOARD VIEWS CONTAINER */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f8fafc;
+        }
+
+        /* Tab System Logic */
+        .dashboard-view { display: none; animation: fadeIn 0.4s ease; }
+        .dashboard-view.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 5. DASHBOARD COMPONENTS */
+        .view-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .view-title h1 { font-size: 24px; color: #0f172a; font-weight: 700; margin-bottom: 5px; }
+        .view-title p { font-size: 13px; color: #64748b; }
+
+        .action-btn {
+            background: #dc2626; color: #fff; border: none; padding: 10px 20px;
+            border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .action-btn:hover { background: #b91c1c; }
+
+        /* KPI Cards */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 25px; }
+        
+        .kpi-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px;
+            display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .kpi-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 5px; }
+        .kpi-val { font-size: 28px; font-weight: 700; color: #0f172a; margin-bottom: 5px; }
+        .kpi-trend { font-size: 12px; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+
+        .t-green { color: #16a34a; }
+        .t-red { color: #dc2626; }
+        .t-blue { color: #2563eb; }
+        .t-orange { color: #ea580c; }
+
+        /* Content Layouts */
+        .col-2-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 25px; }
+        .col-3-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+
+        .card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+            display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .card-head {
+            padding: 15px 20px; border-bottom: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .card-h-title { font-size: 15px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+        .card-body { padding: 20px; }
+
+        /* Visual Elements */
+        .progress-row { margin-bottom: 15px; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+        .progress-bg { height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
+        .progress-bar { height: 100%; border-radius: 4px; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 12px 15px; background: #f8fafc; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 12px 15px; color: #334155; border-bottom: 1px solid #f1f5f9; }
+        
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .b-green { background: #dcfce7; color: #166534; }
+        .b-blue { background: #dbeafe; color: #1e40af; }
+        .b-yellow { background: #fef9c3; color: #854d0e; }
+        .b-red { background: #fee2e2; color: #991b1b; }
+
+        /* Feed List */
+        .feed-item { display: flex; gap: 15px; font-size: 13px; margin-bottom: 15px; }
+        .feed-time { color: #94a3b8; font-size: 11px; min-width: 60px; text-align: right; }
+        .feed-info { flex: 1; }
+        .feed-h { font-weight: 700; color: #334155; margin-bottom: 2px; }
+        .feed-d { color: #64748b; }
+
+        /* Forms */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        .form-input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo-area">
+            <i class="fa-solid fa-monster logo-icon"></i>
+            <span>INFOR WMS</span>
+        </div>
+        
+        <div class="nav-scroll">
+            <div class="nav-header">Control Tower</div>
+            <div class="nav-btn active" data-target="dashboard">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </div>
+            <div class="nav-btn" data-target="inventory">
+                <i class="fa-solid fa-box-open"></i> Inventory
+            </div>
+            <div class="nav-btn" data-target="inbound">
+                <i class="fa-solid fa-truck-ramp-box"></i> Inbound
+            </div>
+            <div class="nav-btn" data-target="export">
+                <i class="fa-solid fa-dolly"></i> Export Management
+            </div>
+
+            <div class="nav-divider"></div>
+            <div class="nav-header">Divisions</div>
+            <div class="nav-btn" data-target="snacks">
+                <i class="fa-solid fa-cookie-bite"></i> Snacks & Chips
+            </div>
+            <div class="nav-btn" data-target="noodles">
+                <i class="fa-solid fa-bowl-food"></i> Noodles
+            </div>
+
+            <div class="nav-divider"></div>
+            <div class="nav-header">System</div>
+            <div class="nav-btn" data-target="reports">
+                <i class="fa-solid fa-chart-pie"></i> Reports
+            </div>
+            <div class="nav-btn" data-target="settings">
+                <i class="fa-solid fa-gear"></i> Settings
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-header">
+            <div class="breadcrumb" id="page-title">Melaka HQ / Operations / Dashboard</div>
+            <div class="user-area">
+                <i class="fa-solid fa-bell" style="color:#94a3b8; cursor:pointer;"></i>
+                <span>Admin, Supply Chain</span>
+                <div class="avatar"><i class="fa-solid fa-user"></i></div>
+            </div>
+        </div>
+
+        <!-- Views Container -->
+        <div class="content-scroll">
+
+            <!-- VIEW 1: DASHBOARD -->
+            <div id="dashboard" class="dashboard-view active">
+                <div class="view-header">
+                    <div class="view-title">
+                        <h1>Ambient Control Tower</h1>
+                        <p>Real-time visibility for Snacks & Instant Noodles (Export Focus)</p>
+                    </div>
+                    <button class="action-btn"><i class="fa-solid fa-plus"></i> Release Wave</button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Container Fill Rate</div>
+                        <div class="kpi-val">96.4%</div>
+                        <div class="kpi-trend t-green"><i class="fa-solid fa-arrow-up"></i> Optimized</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Export OTIF</div>
+                        <div class="kpi-val">98.7%</div>
+                        <div class="kpi-trend t-green"><i class="fa-solid fa-check"></i> On Target</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Pallets Staged</div>
+                        <div class="kpi-val">1,240</div>
+                        <div class="kpi-trend t-blue"><i class="fa-solid fa-dolly"></i> 45 Active Loads</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Stock Alerts</div>
+                        <div class="kpi-val">2</div>
+                        <div class="kpi-trend t-red"><i class="fa-solid fa-triangle-exclamation"></i> Packaging Low</div>
+                    </div>
+                </div>
+
+                <div class="col-2-grid">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-h-title"><i class="fa-solid fa-cubes t-blue"></i> Warehouse Density</div>
+                            <span style="font-size:12px; color:#64748b;">Real-time</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-row">
+                                <div class="progress-text"><span>Mister Potato (ASRS High Bay)</span><span>96%</span></div>
+                                <div class="progress-bg"><div class="progress-bar t-red" style="width:96%; background:#dc2626;"></div></div>
+                            </div>
+                            <div class="progress-row">
+                                <div class="progress-text"><span>Mamee Monster (Family Packs)</span><span>88%</span></div>
+                                <div class="progress-bg"><div class="progress-bar t-orange" style="width:88%; background:#ea580c;"></div></div>
+                            </div>
+                            <div class="progress-row">
+                                <div class="progress-text"><span>Mamee Chef (Zone C)</span><span>65%</span></div>
+                                <div class="progress-bg"><div class="progress-bar t-green" style="width:65%; background:#16a34a;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-h-title"><i class="fa-solid fa-satellite-dish t-orange"></i> Live Feed</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="feed-item">
+                                <div class="feed-time">10:42 AM</div>
+                                <div class="feed-info">
+                                    <div class="feed-h">Export Wave #4402</div>
+                                    <div class="feed-d">Dest: USA (Walmart). 4 Containers loaded.</div>
+                                </div>
+                            </div>
+                            <div class="feed-item">
+                                <div class="feed-time">10:38 AM</div>
+                                <div class="feed-info">
+                                    <div class="feed-h t-red">QC Hold: Lot #9921</div>
+                                    <div class="feed-d">Damaged Pallet - Mamee Monster BBQ.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: INVENTORY -->
+            <div id="inventory" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title">
+                        <h1>Inventory Health</h1>
+                        <p>Aging Profile & Stock Availability</p>
+                    </div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Stock Value</div>
+                        <div class="kpi-val">RM 45.2M</div>
+                        <div class="kpi-trend t-blue">Ambient Goods</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Aging > 90 Days</div>
+                        <div class="kpi-val">1.2%</div>
+                        <div class="kpi-trend t-green">Healthy</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Honeycombing</div>
+                        <div class="kpi-val">4.5%</div>
+                        <div class="kpi-trend t-orange">Consolidation Needed</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">QC Hold</div>
+                        <div class="kpi-val">85 Plts</div>
+                        <div class="kpi-trend t-red">Blocked</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Top Stock by Volume</div></div>
+                    <table>
+                        <thead><tr><th>SKU</th><th>Product</th><th>Batch</th><th>Qty (Plt)</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>MP-BBQ-100</td><td>Mister Potato BBQ</td><td>B-9921</td><td>450</td><td><span class="badge b-green">Available</span></td></tr>
+                            <tr><td>MM-CKN-FAM</td><td>Mamee Monster Chicken</td><td>B-9924</td><td>320</td><td><span class="badge b-green">Available</span></td></tr>
+                            <tr><td>MP-GC-ORG</td><td>The Good Crisp Original</td><td>B-9800</td><td>150</td><td><span class="badge b-blue">Allocated</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 3: INBOUND -->
+            <div id="inbound" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title">
+                        <h1>Inbound Operations</h1>
+                        <p>Raw Material Receipt & Production Returns</p>
+                    </div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Trucks Scheduled</div><div class="kpi-val">18</div><div class="kpi-trend t-blue">Today</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Dock-to-Stock</div><div class="kpi-val">3.5 Hrs</div><div class="kpi-trend t-green">Below Target</div></div>
+                    <div class="kpi-card"><div class="kpi-label">PO Accuracy</div><div class="kpi-val">99.8%</div><div class="kpi-trend t-green">Excellent</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Putaway Pending</div><div class="kpi-val">12 Plts</div><div class="kpi-trend t-orange">Staging A</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Recent Receipts</div></div>
+                    <table>
+                        <thead><tr><th>PO #</th><th>Vendor</th><th>Item</th><th>Dock</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>PO-8821</td><td>Potato Flour Supply</td><td>Raw Material</td><td>D-01</td><td><span class="badge b-blue">Completed</span></td></tr>
+                            <tr><td>PO-8822</td><td>Packaging Solutions</td><td>Cartons</td><td>D-02</td><td><span class="badge b-green">Putaway</span></td></tr>
+                            <tr><td>PO-8825</td><td>Flavor Tech Inc</td><td>Seasoning</td><td>D-03</td><td><span class="badge b-yellow">Unloading</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 4: EXPORT -->
+            <div id="export" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title">
+                        <h1>Export Management</h1>
+                        <p>Container Load Planning & Compliance</p>
+                    </div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Containers Booked</div><div class="kpi-val">45</div><div class="kpi-trend t-blue">This Week</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Avg Cubing %</div><div class="kpi-val">96.2%</div><div class="kpi-trend t-green">Space Optimized</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Docs Ready</div><div class="kpi-val">100%</div><div class="kpi-trend t-green">Compliance Met</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Late Departures</div><div class="kpi-val">0</div><div class="kpi-trend t-green">On Schedule</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Upcoming Export Schedule</div></div>
+                    <table>
+                        <thead><tr><th>Wave ID</th><th>Dest</th><th>Customer</th><th>Load</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>WV-10024</td><td>UK</td><td>Tesco</td><td>40' HC x 4</td><td><span class="badge b-green">Loading</span></td></tr>
+                            <tr><td>WV-10025</td><td>USA</td><td>Costco</td><td>40' HC x 6</td><td><span class="badge b-blue">Picking</span></td></tr>
+                            <tr><td>WV-10029</td><td>UAE</td><td>Carrefour</td><td>20' GP x 2</td><td><span class="badge b-yellow">Planned</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 5: SNACKS -->
+            <div id="snacks" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title"><h1>Division: Snacks & Chips</h1><p>Mister Potato & Mamee Monster Metrics</p></div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Line Output (Hr)</div><div class="kpi-val">1,200</div><div class="kpi-trend t-green">Cartons</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Film Waste</div><div class="kpi-val">0.8%</div><div class="kpi-trend t-green">OK</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Seasoning Batches</div><div class="kpi-val">12</div><div class="kpi-trend t-blue">Queued</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Canister Stock</div><div class="kpi-val">2 Days</div><div class="kpi-trend t-orange">Low</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Production Status</div></div>
+                    <table>
+                        <thead><tr><th>Line</th><th>Product</th><th>SKU</th><th>Efficiency</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>LINE-01</td><td>Mister Potato Orig</td><td>MP-ORG</td><td>92%</td><td><span class="badge b-green">Running</span></td></tr>
+                            <tr><td>LINE-02</td><td>Mamee Monster BBQ</td><td>MM-BBQ</td><td>88%</td><td><span class="badge b-green">Running</span></td></tr>
+                            <tr><td>LINE-03</td><td>Double Decker</td><td>DD-PRN</td><td>0%</td><td><span class="badge b-red">Changeover</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 6: NOODLES -->
+            <div id="noodles" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title"><h1>Division: Instant Noodles</h1><p>Mamee Chef & Sllrrrp Metrics</p></div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">Flour Silo Level</div><div class="kpi-val">85%</div><div class="kpi-trend t-green">Good</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Weight Var</div><div class="kpi-val">±0.5g</div><div class="kpi-trend t-green">Precise</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Sachet Stock</div><div class="kpi-val">500k</div><div class="kpi-trend t-blue">Available</div></div>
+                    <div class="kpi-card"><div class="kpi-label">Palletizer Rate</div><div class="kpi-val">45/Hr</div><div class="kpi-trend t-green">Pallets</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Noodle Line Status</div></div>
+                    <table>
+                        <thead><tr><th>Line</th><th>Variant</th><th>Batch</th><th>Temp</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>NOODLE-A</td><td>Curry Laksa</td><td>DB-1002</td><td>100°C</td><td><span class="badge b-green">Optimal</span></td></tr>
+                            <tr><td>NOODLE-B</td><td>Tom Yam</td><td>DB-1004</td><td>99°C</td><td><span class="badge b-green">Optimal</span></td></tr>
+                            <tr><td>CUP-LINE</td><td>Sllrrrp Spicy</td><td>--</td><td>--</td><td><span class="badge b-yellow">Maintenance</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 7: REPORTS -->
+            <div id="reports" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title"><h1>System Reports</h1><p>Download Operational Documents</p></div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-h-title">Available Reports</div></div>
+                    <table>
+                        <thead><tr><th>Report Name</th><th>Category</th><th>Date</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr><td>Monthly Export Manifest</td><td>Export</td><td>2025-11-01</td><td><button class="badge b-blue" style="border:none; cursor:pointer">PDF</button></td></tr>
+                            <tr><td>Halal Compliance Audit</td><td>Compliance</td><td>2025-11-20</td><td><button class="badge b-blue" style="border:none; cursor:pointer">PDF</button></td></tr>
+                            <tr><td>Inventory Aging Report</td><td>Inventory</td><td>2025-11-24</td><td><button class="badge b-blue" style="border:none; cursor:pointer">Excel</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 8: SETTINGS -->
+            <div id="settings" class="dashboard-view">
+                <div class="view-header">
+                    <div class="view-title"><h1>System Configuration</h1><p>Manage Parameters</p></div>
+                </div>
+                <div class="col-2-grid">
+                    <div class="card">
+                        <div class="card-head"><div class="card-h-title">General Settings</div></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label">Warehouse Site</label>
+                                <select class="form-input"><option>Melaka HQ</option><option>Subang DC</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">System Language</label>
+                                <select class="form-input"><option>English</option><option>Bahasa Malaysia</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><div class="card-h-title">System Health</div></div>
+                        <div class="card-body">
+                            <div class="progress-row">
+                                <div class="progress-text"><span>Database Load</span><span>24%</span></div>
+                                <div class="progress-bg"><div class="progress-bar t-green" style="width:24%; background:#16a34a;"></div></div>
+                            </div>
+                            <div class="progress-row">
+                                <div class="progress-text"><span>API Latency</span><span>45ms</span></div>
+                                <div class="progress-bg"><div class="progress-bar t-green" style="width:10%; background:#16a34a;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const views = document.querySelectorAll('.dashboard-view');
+            const titleElement = document.getElementById('page-title');
+
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+
+                    // 1. Update Sidebar Active State
+                    navButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // 2. Show Target View
+                    views.forEach(v => v.classList.remove('active'));
+                    const targetView = document.getElementById(targetId);
+                    if(targetView) targetView.classList.add('active');
+
+                    // 3. Update Breadcrumb Title
+                    let pageName = "Overview";
+                    switch(targetId) {
+                        case 'inventory': pageName = "Inventory Management"; break;
+                        case 'inbound': pageName = "Inbound Operations"; break;
+                        case 'export': pageName = "Export Control"; break;
+                        case 'snacks': pageName = "Division: Snacks"; break;
+                        case 'noodles': pageName = "Division: Noodles"; break;
+                        case 'reports': pageName = "System Reports"; break;
+                        case 'settings': pageName = "Configuration"; break;
+                    }
+                    titleElement.textContent = `Melaka HQ / Operations / ${pageName}`;
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
+```
