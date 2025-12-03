@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated WMS Dashboard | Farm Fresh & Inside Scoop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .brand-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-link {
+            cursor: pointer;
+        }
+        
+        .sidebar-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid white;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="app" class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 flex-shrink-0 flex flex-col transition-colors duration-300 bg-red-700 text-white">
+            <div class="h-16 flex items-center justify-center border-b border-white/20">
+                <div class="flex items-center gap-2 font-bold text-xl tracking-tight">
+                    <i class="fas fa-warehouse"></i>
+                    <span>FreshChain WMS</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-2 py-4 space-y-2 overflow-y-auto">
+                <div onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-link active flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-white/10 transition-colors">
+                    <i class="fas fa-tachometer-alt w-6"></i>
+                    Dashboard
+                </div>
+                <div onclick="switchTab('inventory')" id="nav-inventory" class="sidebar-link flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-white/10 transition-colors">
+                    <i class="fas fa-boxes w-6"></i>
+                    Inventory (FEFO)
+                </div>
+                <div onclick="switchTab('dispatch')" id="nav-dispatch" class="sidebar-link flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-white/10 transition-colors">
+                    <i class="fas fa-shipping-fast w-6"></i>
+                    Dispatch & Logistics
+                </div>
+                <div onclick="switchTab('coldchain')" id="nav-coldchain" class="sidebar-link flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-white/10 transition-colors">
+                    <i class="fas fa-temperature-low w-6"></i>
+                    Cold Chain Monitor
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-white/20">
+                <div class="flex items-center gap-3">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=random" class="h-8 w-8 rounded-full" alt="User">
+                    <div>
+                        <p class="text-sm font-medium">Logistics Manager</p>
+                        <p class="text-xs opacity-75">Johor Hub</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- Top Header -->
+            <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10 flex-shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="menu-toggle" class="text-gray-500 hover:text-gray-700 focus:outline-none lg:hidden">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="page-title" class="text-xl font-semibold text-gray-800">Overview</h1>
+                </div>
+
+                <!-- Brand Switcher -->
+                <div class="flex bg-gray-100 rounded-lg p-1">
+                    <button onclick="switchBrand('farmfresh')" id="btn-ff" class="px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all duration-200 bg-white text-red-700">
+                        <i class="fas fa-cow mr-2"></i>Farm Fresh
+                    </button>
+                    <button onclick="switchBrand('insidescoop')" id="btn-is" class="px-4 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700 transition-all duration-200">
+                        <i class="fas fa-ice-cream mr-2"></i>Inside Scoop
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="relative p-2 text-gray-400 hover:text-gray-500">
+                        <i class="fas fa-bell"></i>
+                        <span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+                    </button>
+                    <div class="text-right hidden md:block">
+                        <p class="text-xs text-gray-500">System Status</p>
+                        <p class="text-sm font-bold text-green-600">Operational</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Area -->
+            <div id="main-content-area" class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+                <!-- Content injected via JS -->
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Data Configurations ---
+        
+        const FARM_FRESH_DATA = {
+            themeColor: 'bg-red-700',
+            dashboard: {
+                kpis: [
+                    { label: 'Inventory Turnover', value: '5.2 Days', icon: 'fa-sync-alt', color: 'blue', subtext: '12% vs last month', subcolor: 'text-green-600' },
+                    { label: 'Order Fill Rate', value: '98.4%', icon: 'fa-check-circle', color: 'green', subtext: 'Target: 98.0%', subcolor: 'text-gray-500' },
+                    { label: 'Avg. Chilled Temp', value: '2.1°C', icon: 'fa-thermometer-half', color: 'red', subtext: 'Optimal', subcolor: 'text-green-600', isTemp: true, min: 0, max: 4, current: 2.1 },
+                    { label: 'Spoilage Rate', value: '0.8%', icon: 'fa-trash-alt', color: 'yellow', subtext: '0.2% improvement', subcolor: 'text-green-600' }
+                ],
+                chart: {
+                    title: 'Weekly Fresh Milk Dispatch (Litres)',
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    data: [12000, 19000, 15000, 17000, 22000, 24000, 18000],
+                    type: 'line'
+                },
+                tableTitle: 'FEFO Alert (Expiring Soon)',
+                tableData: [
+                    { col1: 'Fresh Milk 1L', col2: 'B-9921', col3: '2 Days', col4: '450 Units', status: 'Critical' },
+                    { col1: 'Choco Malt 200ml', col2: 'B-9923', col3: '4 Days', col4: '1,200 Units', status: 'Warning' },
+                    { col1: 'Yogurt Drink Mix', col2: 'B-9928', col3: '6 Days', col4: '890 Units', status: 'OK' },
+                ]
+            },
+            inventory: {
+                kpis: [
+                    { label: 'Total Stock Value', value: 'RM 450,200', icon: 'fa-dollar-sign', color: 'green', subtext: '+5% WoW', subcolor: 'text-green-600' },
+                    { label: 'Risk Stock (Exp < 3d)', value: 'RM 12,400', icon: 'fa-exclamation-triangle', color: 'red', subtext: 'Requires Clearance', subcolor: 'text-red-600' },
+                    { label: 'Active Batches', value: '142', icon: 'fa-layer-group', color: 'blue', subtext: 'Across 4 Zones', subcolor: 'text-gray-500' },
+                    { label: 'Space Utilization', value: '88%', icon: 'fa-warehouse', color: 'purple', subtext: 'High Capacity', subcolor: 'text-yellow-600' }
+                ],
+                chart: {
+                    title: 'Expiry Profile (Next 30 Days)',
+                    labels: ['0-3 Days', '4-7 Days', '8-14 Days', '15-30 Days'],
+                    data: [1200, 4500, 8000, 15000],
+                    type: 'bar',
+                    color: 'rgba(239, 68, 68, 0.7)'
+                },
+                tableTitle: 'Detailed Batch Inventory',
+                tableData: [
+                    { col1: 'Fresh Milk 2L', col2: 'B-9940', col3: '12 Days', col4: '2,000 Units', status: 'OK' },
+                    { col1: 'Kurma Milk 1L', col2: 'B-9942', col3: '14 Days', col4: '500 Units', status: 'OK' },
+                    { col1: 'Cafe Latte', col2: 'B-9910', col3: '1 Day', col4: '200 Units', status: 'Critical' },
+                    { col1: 'Soy Milk', col2: 'B-9935', col3: '8 Days', col4: '800 Units', status: 'Warning' }
+                ]
+            },
+            dispatch: {
+                kpis: [
+                    { label: 'On-Time Delivery', value: '96.5%', icon: 'fa-clock', color: 'green', subtext: 'Above SLA', subcolor: 'text-green-600' },
+                    { label: 'Fleet Utilization', value: '92%', icon: 'fa-truck', color: 'blue', subtext: '28 Trucks Active', subcolor: 'text-gray-500' },
+                    { label: 'Pending Orders', value: '14', icon: 'fa-clipboard-list', color: 'yellow', subtext: '4 High Priority', subcolor: 'text-red-600' },
+                    { label: 'Avg Load Time', value: '28m', icon: 'fa-stopwatch', color: 'purple', subtext: '-2m vs Target', subcolor: 'text-green-600' }
+                ],
+                chart: {
+                    title: 'Delivery Status Breakdown',
+                    labels: ['Loading', 'In-Transit', 'Delivered', 'Delayed'],
+                    data: [5, 18, 45, 2],
+                    type: 'doughnut',
+                    color: ['#FBBF24', '#3B82F6', '#10B981', '#EF4444'] 
+                },
+                tableTitle: 'Active Logistics Queue',
+                tableData: [
+                    { col1: 'Jaya Grocer KLCC', col2: 'TRK-01', col3: '10:45 AM', col4: 'In-Transit', status: 'OK' },
+                    { col1: 'Aeon Tebrau', col2: 'TRK-04', col3: '11:15 AM', col4: 'Loading', status: 'Warning' },
+                    { col1: 'Giant Shah Alam', col2: 'TRK-09', col3: '09:00 AM', col4: 'Delivered', status: 'OK' },
+                ]
+            },
+            coldchain: {
+                kpis: [
+                    { label: 'Current Avg Temp', value: '2.1°C', icon: 'fa-snowflake', color: 'blue', subtext: 'Zone A-C', subcolor: 'text-gray-500' },
+                    { label: 'Temp Breaches (24h)', value: '1', icon: 'fa-bell', color: 'red', subtext: 'Resolved in 5m', subcolor: 'text-yellow-600' },
+                    { label: 'Sensor Health', value: '100%', icon: 'fa-wifi', color: 'green', subtext: 'All Online', subcolor: 'text-green-600' },
+                    { label: 'Door Open Events', value: '45', icon: 'fa-door-open', color: 'yellow', subtext: 'High Frequency', subcolor: 'text-orange-600' }
+                ],
+                chart: {
+                    title: 'Zone A Temperature History (Last 12h)',
+                    labels: ['12am', '2am', '4am', '6am', '8am', '10am', '12pm'],
+                    data: [2.0, 2.1, 1.9, 2.2, 3.8, 2.5, 2.1], // Spike at 8am
+                    type: 'line',
+                    color: 'rgba(59, 130, 246, 1)'
+                },
+                tableTitle: 'Sensor Logs',
+                tableData: [
+                    { col1: 'Sensor Z-A1', col2: 'Main Chiller', col3: '2.1°C', col4: 'Stable', status: 'OK' },
+                    { col1: 'Sensor Z-A2', col2: 'Loading Bay', col3: '4.2°C', col4: 'Warning', status: 'Warning' },
+                    { col1: 'Sensor Z-B1', col2: 'Returns', col3: '2.0°C', col4: 'Stable', status: 'OK' },
+                ]
+            }
+        };
+
+        const INSIDE_SCOOP_DATA = {
+            themeColor: 'bg-pink-600',
+            dashboard: {
+                kpis: [
+                    { label: 'Inventory Turnover', value: '14.5 Days', icon: 'fa-sync-alt', color: 'blue', subtext: 'Stable', subcolor: 'text-gray-500' },
+                    { label: 'Order Fill Rate', value: '99.1%', icon: 'fa-check-circle', color: 'green', subtext: 'Excellent', subcolor: 'text-green-600' },
+                    { label: 'Deep Freeze Temp', value: '-19.4°C', icon: 'fa-thermometer-half', color: 'blue', subtext: 'Optimal', subcolor: 'text-green-600', isTemp: true, min: -25, max: -15, current: -19.4 },
+                    { label: 'Spoilage Rate', value: '0.1%', icon: 'fa-trash-alt', color: 'yellow', subtext: 'Low Waste', subcolor: 'text-green-600' }
+                ],
+                chart: {
+                    title: 'Flavor Distribution by Outlet (Tubs)',
+                    labels: ['Valrhona', 'Durian', 'Mint', 'Vanilla', 'Unicorn', 'Oreo', 'Matcha'],
+                    data: [450, 520, 120, 300, 280, 400, 250],
+                    type: 'bar'
+                },
+                tableTitle: 'FEFO Alert (Expiring Soon)',
+                tableData: [
+                    { col1: 'Durian King (Tub)', col2: 'IS-402', col3: '3 Months', col4: '120 Tubs', status: 'OK' },
+                    { col1: 'Valrhona Choc (Cone)', col2: 'IS-390', col3: '2 Weeks', col4: '40 Boxes', status: 'Warning' },
+                    { col1: 'Seasonal: Mooncake', col2: 'IS-380', col3: '5 Days', col4: '15 Units', status: 'Critical' },
+                ]
+            },
+            inventory: {
+                kpis: [
+                    { label: 'Total Stock Value', value: 'RM 820,000', icon: 'fa-dollar-sign', color: 'green', subtext: 'High Value Items', subcolor: 'text-green-600' },
+                    { label: 'Risk Stock (Old)', value: 'RM 4,500', icon: 'fa-exclamation-triangle', color: 'red', subtext: '> 6 Months', subcolor: 'text-red-600' },
+                    { label: 'Flavor Variants', value: '64', icon: 'fa-ice-cream', color: 'pink', subtext: 'Active SKUs', subcolor: 'text-pink-600' },
+                    { label: 'Freezer Capacity', value: '65%', icon: 'fa-warehouse', color: 'blue', subtext: 'Room to Grow', subcolor: 'text-green-600' }
+                ],
+                chart: {
+                    title: 'Stock Age Profile',
+                    labels: ['< 1 Month', '1-3 Months', '3-6 Months', '> 6 Months'],
+                    data: [5000, 3000, 1200, 100],
+                    type: 'pie',
+                    color: ['#10B981', '#3B82F6', '#FBBF24', '#EF4444']
+                },
+                tableTitle: 'Detailed Flavor Inventory',
+                tableData: [
+                    { col1: 'Valrhona Chocolate', col2: 'IS-900', col3: '4 Months', col4: '1,500 Tubs', status: 'OK' },
+                    { col1: 'Mint Choc Chip', col2: 'IS-850', col3: '2 Months', col4: '300 Tubs', status: 'OK' },
+                    { col1: 'Strawberry Cheesecake', col2: 'IS-700', col3: '1 Week', col4: '20 Tubs', status: 'Critical' },
+                ]
+            },
+            dispatch: {
+                kpis: [
+                    { label: 'On-Time Delivery', value: '99.5%', icon: 'fa-clock', color: 'green', subtext: 'Perfect Week', subcolor: 'text-green-600' },
+                    { label: 'Cold Truck Util', value: '75%', icon: 'fa-truck-loading', color: 'blue', subtext: 'Optimized Routes', subcolor: 'text-gray-500' },
+                    { label: 'Outlet Restocks', value: '8', icon: 'fa-store', color: 'pink', subtext: 'Scheduled Today', subcolor: 'text-pink-600' },
+                    { label: 'Avg Drop Time', value: '15m', icon: 'fa-stopwatch', color: 'purple', subtext: 'Fast Handover', subcolor: 'text-green-600' }
+                ],
+                chart: {
+                    title: 'Restock Frequency (Last 7 Days)',
+                    labels: ['Bangsar', 'Sunway', 'IOI City', 'Gardens', 'Pavilion'],
+                    data: [4, 3, 3, 5, 4],
+                    type: 'bar',
+                    color: 'rgba(219, 39, 119, 0.7)'
+                },
+                tableTitle: 'Dispatch Schedule',
+                tableData: [
+                    { col1: 'Sunway Pyramid', col2: 'TRK-IS-2', col3: '10:00 AM', col4: 'Dispatched', status: 'OK' },
+                    { col1: 'Bangsar Flagship', col2: 'TRK-IS-1', col3: '11:00 AM', col4: 'Loading', status: 'Warning' },
+                    { col1: 'Central Kitchen', col2: 'INTERNAL', col3: '08:00 AM', col4: 'Complete', status: 'OK' },
+                ]
+            },
+            coldchain: {
+                kpis: [
+                    { label: 'Deep Freeze Avg', value: '-19.4°C', icon: 'fa-snowflake', color: 'blue', subtext: 'Zone F1-F4', subcolor: 'text-green-600' },
+                    { label: 'Temp Breaches', value: '0', icon: 'fa-check', color: 'green', subtext: 'Stable', subcolor: 'text-green-600' },
+                    { label: 'Compressor Load', value: '82%', icon: 'fa-bolt', color: 'yellow', subtext: 'High Efficiency', subcolor: 'text-gray-500' },
+                    { label: 'Ice Build-up', value: 'Low', icon: 'fa-igloo', color: 'blue', subtext: 'Defrost OK', subcolor: 'text-blue-600' }
+                ],
+                chart: {
+                    title: 'Freezer Temp Stability (Last 12h)',
+                    labels: ['12am', '2am', '4am', '6am', '8am', '10am', '12pm'],
+                    data: [-20, -19.5, -19.8, -20.1, -19.2, -19.4, -19.3],
+                    type: 'line',
+                    color: 'rgba(219, 39, 119, 1)'
+                },
+                tableTitle: 'Freezer Unit Status',
+                tableData: [
+                    { col1: 'Freezer F1 (Cream)', col2: '-20.1°C', col3: 'Running', col4: 'No Alerts', status: 'OK' },
+                    { col1: 'Freezer F2 (Fruit)', col2: '-19.2°C', col3: 'Running', col4: 'No Alerts', status: 'OK' },
+                    { col1: 'Freezer F3 (Finished)', col2: '-18.5°C', col3: 'Defrosting', col4: 'Monitor', status: 'Warning' },
+                ]
+            }
+        };
+
+        let currentBrand = 'farmfresh';
+        let currentTab = 'dashboard';
+        let chartInstance = null;
+        let tempInterval = null;
+
+        // --- Functions ---
+
+        function initDashboard() {
+            renderView();
+            setupRealtimeTemp();
+        }
+
+        function switchBrand(brand) {
+            currentBrand = brand;
+            
+            // Toggle Buttons UI
+            const btnFF = document.getElementById('btn-ff');
+            const btnIS = document.getElementById('btn-is');
+            
+            if (brand === 'farmfresh') {
+                btnFF.className = 'px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all duration-200 bg-white text-red-700';
+                btnIS.className = 'px-4 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700 transition-all duration-200';
+            } else {
+                btnIS.className = 'px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-all duration-200 bg-white text-pink-600';
+                btnFF.className = 'px-4 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-700 transition-all duration-200';
+            }
+
+            renderView();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update Sidebar UI
+            document.querySelectorAll('.sidebar-link').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(`nav-${tab}`).classList.add('active');
+            
+            // Update Title
+            const titles = {
+                'dashboard': 'Overview',
+                'inventory': 'Inventory Management (FEFO)',
+                'dispatch': 'Dispatch & Logistics',
+                'coldchain': 'Cold Chain Monitoring'
+            };
+            document.getElementById('page-title').innerText = titles[tab];
+
+            renderView();
+        }
+
+        function renderView() {
+            const dataSet = currentBrand === 'farmfresh' ? FARM_FRESH_DATA : INSIDE_SCOOP_DATA;
+            const tabData = dataSet[currentTab];
+            const container = document.getElementById('main-content-area');
+
+            // Sidebar Color Update
+            const sidebar = document.getElementById('sidebar');
+            sidebar.className = `w-64 flex-shrink-0 flex flex-col transition-colors duration-300 text-white ${dataSet.themeColor}`;
+
+            // Generate HTML for KPIs
+            let kpiHTML = '';
+            tabData.kpis.forEach(kpi => {
+                let extraContent = '';
+                // Special rendering for Temp KPI in Dashboard
+                if (kpi.isTemp && currentTab === 'dashboard') {
+                    extraContent = `
+                        <div class="mt-4 flex items-center text-sm ${kpi.subcolor}" id="kpi-temp-status">
+                            <i class="fas fa-check mr-1"></i>
+                            <span class="font-medium">${kpi.subtext}</span>
+                        </div>
+                    `;
+                } else {
+                    extraContent = `
+                        <div class="mt-4 flex items-center text-sm ${kpi.subcolor}">
+                            <span class="font-medium">${kpi.subtext}</span>
+                        </div>
+                    `;
+                }
+
+                kpiHTML += `
+                    <div class="bg-white rounded-xl shadow-sm p-6 card-hover border-l-4 border-${kpi.color}-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">${kpi.label}</p>
+                                <h3 class="text-2xl font-bold text-gray-800 mt-1" ${kpi.isTemp ? 'id="kpi-temp-val"' : ''}>${kpi.value}</h3>
+                            </div>
+                            <div class="p-2 bg-${kpi.color}-50 rounded-lg text-${kpi.color}-600">
+                                <i class="fas ${kpi.icon}"></i>
+                            </div>
+                        </div>
+                        ${extraContent}
+                    </div>
+                `;
+            });
+
+            // Generate HTML for Table Rows
+            let tableRows = '';
+            tabData.tableData.forEach(row => {
+                let statusColor = 'bg-green-100 text-green-800';
+                if (row.status === 'Warning') statusColor = 'bg-yellow-100 text-yellow-800';
+                if (row.status === 'Critical') statusColor = 'bg-red-100 text-red-800';
+                
+                tableRows += `
+                    <tr class="bg-white border-b hover:bg-gray-50">
+                        <td class="px-6 py-4 font-medium text-gray-900">${row.col1}</td>
+                        <td class="px-6 py-4">${row.col2}</td>
+                        <td class="px-6 py-4">${row.col3}</td>
+                        <td class="px-6 py-4">${row.col4}</td>
+                        <td class="px-6 py-4">
+                            <span class="${statusColor} text-xs font-medium px-2.5 py-0.5 rounded">${row.status}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Specific View Layouts
+            let contentHTML = '';
+
+            if (currentTab === 'dashboard') {
+                // Dashboard Layout (KPIs + Main Chart + Gauge + Tables)
+                contentHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        ${kpiHTML}
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                            <h2 class="text-lg font-bold text-gray-800 mb-4">${tabData.chart.title}</h2>
+                            <div class="relative h-72 w-full"><canvas id="mainChart"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h2 class="text-lg font-bold text-gray-800 mb-2">Zone Temperature</h2>
+                            <p class="text-sm text-gray-500 mb-6">${currentBrand === 'farmfresh' ? 'Zone A: Fresh Milk' : 'Zone F: Deep Freeze'}</p>
+                            <div class="flex flex-col items-center justify-center py-4">
+                                <div class="w-48 h-24 overflow-hidden relative">
+                                    <div class="w-full h-full bg-gray-200 rounded-t-full"></div>
+                                    <div id="gauge-fill" class="absolute top-0 left-0 w-full h-full bg-green-500 rounded-t-full origin-bottom transform rotate-[-45deg] transition-transform duration-700 ease-out"></div>
+                                </div>
+                                <div class="-mt-8 text-3xl font-bold text-gray-800 relative z-10" id="live-temp-display">${currentBrand === 'farmfresh' ? '2.1' : '-19.4'}°C</div>
+                                <div class="mt-4 text-center">
+                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800" id="temp-status-badge">Normal</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100"><h3 class="font-bold text-gray-800">${tabData.tableTitle}</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr><th class="px-6 py-3">Item/Loc</th><th class="px-6 py-3">ID</th><th class="px-6 py-3">Time/Expiry</th><th class="px-6 py-3">Status/Stock</th><th class="px-6 py-3">Alert</th></tr>
+                                </thead>
+                                <tbody>${tableRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'inventory' || currentTab === 'dispatch') {
+                // Standard Layout (KPIs + Chart + Full Table)
+                contentHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        ${kpiHTML}
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                             <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-gray-800">${tabData.tableTitle}</h3>
+                                <button class="text-sm text-blue-600">Export CSV</button>
+                             </div>
+                             <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left text-gray-500">
+                                    <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                        <tr><th class="px-6 py-3">Name</th><th class="px-6 py-3">ID</th><th class="px-6 py-3">Metric A</th><th class="px-6 py-3">Metric B</th><th class="px-6 py-3">Status</th></tr>
+                                    </thead>
+                                    <tbody>${tableRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h2 class="text-lg font-bold text-gray-800 mb-4">${tabData.chart.title}</h2>
+                            <div class="relative h-64 w-full"><canvas id="mainChart"></canvas></div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'coldchain') {
+                // Cold Chain Layout (KPIs + Gauge + Chart + Table)
+                contentHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        ${kpiHTML}
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                         <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h2 class="text-lg font-bold text-gray-800 mb-2">Live Monitor</h2>
+                            <div class="flex flex-col items-center justify-center py-4">
+                                <div class="w-48 h-24 overflow-hidden relative">
+                                    <div class="w-full h-full bg-gray-200 rounded-t-full"></div>
+                                    <div id="gauge-fill" class="absolute top-0 left-0 w-full h-full bg-green-500 rounded-t-full origin-bottom transform rotate-[-45deg] transition-transform duration-700 ease-out"></div>
+                                </div>
+                                <div class="-mt-8 text-3xl font-bold text-gray-800 relative z-10" id="live-temp-display">${currentBrand === 'farmfresh' ? '2.1' : '-19.4'}°C</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6 lg:col-span-2">
+                            <h2 class="text-lg font-bold text-gray-800 mb-4">${tabData.chart.title}</h2>
+                            <div class="relative h-64 w-full"><canvas id="mainChart"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100"><h3 class="font-bold text-gray-800">${tabData.tableTitle}</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                    <tr><th class="px-6 py-3">Sensor Name</th><th class="px-6 py-3">Location</th><th class="px-6 py-3">Reading</th><th class="px-6 py-3">Status</th><th class="px-6 py-3">Alert</th></tr>
+                                </thead>
+                                <tbody>${tableRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = contentHTML;
+
+            // Initialize Chart
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            // Determine Chart Color (Array or String)
+            let bgColors = tabData.chart.color;
+            if (!bgColors) bgColors = currentBrand === 'farmfresh' ? 'rgba(220, 38, 38, 0.6)' : 'rgba(219, 39, 119, 0.6)';
+
+            chartInstance = new Chart(ctx, {
+                type: tabData.chart.type,
+                data: {
+                    labels: tabData.chart.labels,
+                    datasets: [{
+                        label: 'Metric',
+                        data: tabData.chart.data,
+                        backgroundColor: bgColors,
+                        borderColor: currentBrand === 'farmfresh' ? 'rgba(220, 38, 38, 1)' : 'rgba(219, 39, 119, 1)',
+                        borderWidth: 1,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: tabData.chart.type === 'pie' || tabData.chart.type === 'doughnut' } },
+                    scales: (tabData.chart.type === 'pie' || tabData.chart.type === 'doughnut') ? {} : { y: { beginAtZero: true } }
+                }
+            });
+
+            // Re-attach Live Temp if Gauge exists
+            if (document.getElementById('gauge-fill')) {
+                setupRealtimeTemp();
+            }
+        }
+
+        function setupRealtimeTemp() {
+            if (tempInterval) clearInterval(tempInterval);
+
+            tempInterval = setInterval(() => {
+                const gaugeFill = document.getElementById('gauge-fill');
+                const display = document.getElementById('live-temp-display');
+                const kpiVal = document.getElementById('kpi-temp-val');
+                
+                if (!gaugeFill || !display) return;
+
+                const isMilk = currentBrand === 'farmfresh';
+                const baseTemp = isMilk ? 2.0 : -20.0;
+                const randomFluctuation = (Math.random() * 1.5) - 0.75;
+                const newTemp = (baseTemp + randomFluctuation).toFixed(1);
+
+                display.innerText = newTemp + '°C';
+                if (kpiVal) kpiVal.innerText = newTemp + '°C';
+
+                let percent = 0;
+                let isAlert = false;
+
+                if (isMilk) {
+                    percent = ((newTemp - 0) / 5) * 100;
+                    if (newTemp > 4.0 || newTemp < 0.5) isAlert = true;
+                } else {
+                    percent = ((newTemp - (-25)) / 10) * 100;
+                    if (newTemp > -18.0) isAlert = true;
+                }
+
+                if (percent < 0) percent = 0;
+                if (percent > 100) percent = 100;
+
+                const rotation = -180 + (percent * 1.8);
+                gaugeFill.style.transform = `rotate(${rotation}deg)`;
+                
+                if (isAlert) {
+                    gaugeFill.classList.remove('bg-green-500');
+                    gaugeFill.classList.add('bg-red-500');
+                } else {
+                    gaugeFill.classList.remove('bg-red-500');
+                    gaugeFill.classList.add('bg-green-500');
+                }
+
+            }, 2000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initDashboard);
+
+    </script>
+</body>
+</html>
